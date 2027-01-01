@@ -1,5 +1,5 @@
 name: FordPass Authentication Helper
-version: "0.1.0"
+version: "0.1.1"
 slug: fordapp_handler
 description: Open a Ford or Lincoln login link and copy the authorization redirect.
 url: https://github.com/NartsAi/hassio-fordapp-handler

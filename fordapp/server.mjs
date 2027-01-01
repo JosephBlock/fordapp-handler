@@ -69,11 +69,19 @@ export function session(ws) {
   const expiry = setTimeout(()=>finish({error:'Session expired.'}), 300000)
   ws.on('close',()=>finish())
   ws.on('error',()=>finish())
-  const fail = ()=>finish({error:'Browser session failed. Check the link or try a new one.'})
+  let stage='starting Chromium'
+  function fail(err) {
+    if(done) return
+    // Browser error messages can contain the full private login URL.
+    const code = err?.message?.match(/net::ERR_[A-Z0-9_]+/)?.[0] ||
+      (err?.name === 'TimeoutError' ? 'timeout' : 'browser error')
+    console.warn('Session failed while %s (%s)',stage,code)
+    finish({error:'Failed while '+stage+' ('+code+'). Restart the app and retry with a fresh link.'})
+  }
   async function start(link) {
     let target
     try { target = login(link) } catch { return finish({error:'Use a FordPass integration sign-in link.'}) }
-    browser = await puppeteer.launch({executablePath:'/usr/bin/chromium',pipe:true,
+    browser = await puppeteer.launch({executablePath:'/usr/bin/chromium',pipe:true,headless:false,
       args:['--no-sandbox','--disable-gpu','--disable-background-networking',
         '--disable-extensions','--disable-quic','--disable-dev-shm-usage',
         '--host-resolver-rules=MAP localhost ~NOTFOUND'],
@@ -85,21 +93,24 @@ export function session(ws) {
     page.on('request',r=>{
       const u = new URL(r.url())
       const ok = r.isNavigationRequest() ? trusted(u) :
-        trusted(u) || ['data:', 'blob:'].includes(u.protocol) ||
+        trusted(u) || u.origin === 'https://prodb2cuicontentdelivery-d0bbevfjaxfmedda.z01.azurefd.net' ||
+        ['data:', 'blob:'].includes(u.protocol) ||
         (u.protocol === 'https:' && !u.port && ['.ford.com','.lincoln.com','.msauth.net','.msftauth.net','.b2clogin.com'].some(s=>u.hostname.endsWith(s)))
       ;(ok ? r.continue() : r.abort()).catch(()=>{})
     })
     browser.on('targetcreated', t=>{
       if(t.type()==='page') t.page().then(p=>p?.close()).catch(()=>{})
     })
-    await page.goto(link,{waitUntil:'domcontentloaded'})
+    stage='loading the sign-in page'
+    await page.goto(link,{waitUntil:'domcontentloaded',timeout:60000})
+    stage='displaying the sign-in page'
     timer = setInterval(async()=>{
       if(done || busy || ws.bufferedAmount > 200000) return
       busy = true
       try {
         const shot = await page.screenshot({type:'jpeg',quality:80})
         if(!done && ws.readyState===1) ws.send(shot)
-      } catch { fail() } finally { busy=false }
+      } catch (err) { fail(err) } finally { busy=false }
     },300)
     if(done) clearInterval(timer)
   }
@@ -114,7 +125,7 @@ export function session(ws) {
       if(typeof m.text==='string') await page.keyboard.sendCharacter(m.text)
       if(['Enter','Backspace','Tab','ArrowLeft','ArrowRight','Delete','Escape'].includes(m.key))
         await page.keyboard.press(m.key)
-    } catch { fail() }
+    } catch (err) { fail(err) }
   })
 }
 if(import.meta.main) server.listen(8099,'0.0.0.0')
