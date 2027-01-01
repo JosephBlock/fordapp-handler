@@ -4,6 +4,20 @@ A cross-platform application that registers custom URI schemes (`fordapp://` and
 
 ---
 
+## Home Assistant OS
+
+The experimental [FordPass Authentication Helper](fordapp/DOCS.md) opens Ford or Lincoln sign-in in a temporary Chromium session through Home Assistant Ingress. Use it when you cannot register a desktop protocol handler on the device running Home Assistant's web interface.
+
+In **Settings → Apps → Install app**, open **Repositories** from the three-dot menu and add this repository.
+
+```text
+https://github.com/JosephBlock/fordapp-handler
+```
+
+Refresh the store, install **FordPass Authentication Helper**, start it and select **Open Web UI**. Review the [security limitations and sign-in steps](fordapp/DOCS.md) before entering credentials. The app receives your keystrokes and runs Chromium with its internal sandbox disabled.
+
+---
+
 ## 🚀 Installation & Build
 
 You can either download a pre-built binary for your platform or build it from source.
