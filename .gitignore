@@ -5,3 +5,4 @@ __pycache__/
 # PyInstaller Build folders
 build/
 dist/
+/fordapp/node_modules/

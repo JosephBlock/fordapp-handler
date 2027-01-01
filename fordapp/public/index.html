@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FordPass Authentication Helper</title>
+<style>
+*{box-sizing:border-box}body{background:#101b2a;color:#edf6ff;font:16px/1.55 system-ui;margin:0}
+main{max-width:540px;margin:4vh auto;padding:0 18px}small{letter-spacing:.14em;color:#74e1cf}
+h1{font-size:1.65rem;margin:.4em 0}p{color:#bed0df}
+textarea,button,input{font:inherit;border-radius:10px;padding:12px;border:1px solid #50647a}
+textarea,input{display:block;background:#18283b;color:white;width:100%;margin:10px 0}
+button{background:#74e1cf;color:#102131;font-weight:650;cursor:pointer;margin:4px 0}
+#stop{background:transparent;color:white}img{width:100%;display:block;cursor:pointer;border-radius:8px;touch-action:pan-y}
+#remote{position:relative}#keys{position:absolute;top:0;left:0;opacity:0;width:1px;height:1px;pointer-events:none}
+</style>
+<main>
+<small>FORD &amp; LINCOLN</small>
+<h1>FordPass sign-in</h1>
+<section id="setup">
+<p>Copy the sign-in link from the FordPass integration. Keep its setup window open.</p>
+<label>Sign-in link<textarea id="link" rows="3" autocomplete="off" spellcheck="false" placeholder="https://login.ford.com/…"></textarea></label>
+<p>Use a trusted Home Assistant connection. This add-on handles your keystrokes and displays the login page for up to five minutes.</p>
+<button id="start">Open sign-in page</button>
+</section>
+<p role="status" id="status"></p>
+<section id="remote" hidden>
+<img id="screen" alt="Waiting for the sign-in page" draggable="false">
+<input id="keys" type="password" autocomplete="new-password" aria-label="Remote keyboard">
+<button id="up">Scroll up</button> <button id="down">Scroll down</button>
+</section>
+<section id="result" hidden>
+<label>Authorization URL<textarea id="output" rows="4" readonly spellcheck="false"></textarea></label>
+<button id="copy">Copy authorization URL</button>
+</section>
+<button id="stop" hidden>Clear and close</button>
+</main><script src="app.js"></script></html>

@@ -1,3 +1,19 @@
+# FordPass Authentication Helper for Home Assistant
+
+Experimental Home Assistant app (add-on) for Ford and Lincoln authorization redirects. Based on [JosephBlock/fordapp-handler](https://github.com/JosephBlock/fordapp-handler), licensed under the [MIT License](LICENSE). The original desktop utility is included below.
+
+## Install on Home Assistant OS
+
+Open **Settings → Apps → Install app** (formerly the Add-on Store). Under the three-dot menu choose **Repositories**, then add the following URL.
+
+```text
+https://github.com/NartsAi/hassio-fordapp-handler
+```
+
+Refresh the store, install **FordPass Authentication Helper**, start it and open the Web UI. The first install builds Chromium dependencies locally. Supports amd64 and aarch64 builds. See the [sign-in instructions and security limitations](fordapp/DOCS.md) before entering credentials. Live Ford authentication and Home Assistant deployment have not been verified.
+
+---
+
 # Ford/Lincoln Protocol Handler
 
 A cross-platform application that registers custom URI schemes (`fordapp://` and `lincolnapp://`) with the operating system. When a browser redirects to either URL, the OS launches this application, captures the URL, and presents a GUI to the user to copy the authorization token/URL.
